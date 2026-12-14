@@ -165,9 +165,9 @@ test('MCP tools: zero-key discovery, coupons, purchasing, IPv6, OS fingerprint, 
     assert.ok(String(addLink.url).includes('/pay/agent/'));
     const autoCfg = parseResult(await client.callTool({ name: 'configure_auto_topup', arguments: { auto_topup_enabled: true, mode: 'exact_shortfall', confirm: true } }));
     assert.equal(autoCfg.settings.autoTopupEnabled, true);
-    const cryptoTopup = parseResult(await client.callTool({ name: 'create_topup_payment', arguments: { amount_usd: 37.5, method: 'crypto', currency: 'USDC', network: 'BASE' } }));
+    const cryptoTopup = parseResult(await client.callTool({ name: 'create_topup_payment', arguments: { amount_usd: 37.5, method: 'crypto', currency: 'USDC', network: 'POLYGON' } }));
     assert.equal(cryptoTopup.currency, 'USDC');
-    assert.equal(cryptoTopup.network, 'BASE');
+    assert.equal(cryptoTopup.network, 'POLYGON');
     assert.ok(cryptoTopup.address);
     const cardCharge = parseResult(await client.callTool({ name: 'create_topup_payment', arguments: { amount_usd: 25, method: 'saved_card', confirm: true, max_total_usd: 25, idempotency_key: 'test-topup-0001' } }));
     assert.equal(cardCharge.status, 'succeeded');

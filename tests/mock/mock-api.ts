@@ -346,7 +346,7 @@ export class MockAgentApi {
         if (sub === '/billing/topup' && method === 'POST') {
           const body = await this.readJson(req);
           if (body.method === 'crypto') {
-            return this.send(res, 201, { ok: true, data: { method: 'crypto', status: 'pending', paymentId: 'abcdef0123456789abcdef01', amountUsd: body.amountUsd, currency: body.currency || 'USDC', network: body.network || 'BASE', address: '0xMockBaseAddress', url: 'https://pay.example/crypto' } });
+            return this.send(res, 201, { ok: true, data: { method: 'crypto', status: 'pending', paymentId: 'abcdef0123456789abcdef01', amountUsd: body.amountUsd, currency: body.currency || 'USDC', network: body.network || 'POLYGON', address: '0xMockPolygonAddress', url: 'https://pay.example/crypto' } });
           }
           if (body.method === 'saved_card' && body.confirm === true) {
             this.balanceUsd = Math.round((this.balanceUsd + Number(body.amountUsd)) * 100) / 100;

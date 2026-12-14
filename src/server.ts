@@ -1099,12 +1099,12 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       'create_topup_payment',
       {
         title: 'Top up BartProxies wallet via 1-click card link, crypto invoice, or saved card',
-        description: 'Tops up your wallet ($5–$1000). method="card" returns a 1-click Stripe payment page (Card, Apple Pay, Google Pay, Link, CashApp). method="crypto" returns a live Cryptomus URL + direct on-chain deposit address (USDT, USDC on BASE/ETH/SOL, BTC, ETH, SOL, LTC, XMR). method="saved_card" charges your default saved card off-session (dry-run preview unless confirm=true AND max_total_usd >= amount_usd).',
+        description: 'Tops up your wallet ($5–$1000). method="card" returns a 1-click Stripe payment page (Card, Apple Pay, Google Pay, Link, CashApp). method="crypto" returns a live crypto payment URL + direct on-chain deposit address (USDC on POLYGON/ARBITRUM/ETH/BSC/AVALANCHE, USDT on TRON/ARBITRUM/SOL/POLYGON/BSC/ETH/TON, BTC, ETH, SOL, LTC, XMR). method="saved_card" charges your default saved card off-session (dry-run preview unless confirm=true AND max_total_usd >= amount_usd).',
         inputSchema: {
           amount_usd: z.number().min(5).max(1000).describe('Top-up amount in USD ($5–$1000).'),
           method: z.enum(['card', 'crypto', 'saved_card']).optional().describe('Default "card".'),
           currency: z.string().max(16).optional().describe('For crypto: USDT, USDC, BTC, ETH, SOL, LTC, XMR, etc.'),
-          network: z.string().max(24).optional().describe('For crypto: BASE, TRON, ETH, BSC, POLYGON, SOL, ARBITRUM, BTC, etc.'),
+          network: z.string().max(24).optional().describe('For crypto: POLYGON, ARBITRUM, TRON, SOL, ETH, BSC, TON, AVALANCHE, BTC, LTC, XMR, etc.'),
           save_card: z.boolean().optional().describe('For card: save card on Stripe for future instant/auto top-ups (default true).'),
           payment_method_id: z.string().max(100).optional().describe('For saved_card: optional specific pm_... ID.'),
           confirm: z.boolean().optional().describe('Required (true) to execute method="saved_card".'),
