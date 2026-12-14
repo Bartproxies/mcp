@@ -24,7 +24,16 @@ claude mcp add --transport http bartproxies https://bartproxies.com/api/mcp/publ
 # Authenticated autonomous wallet ordering, credentials, OS fingerprinting & servers
 claude mcp add --transport http bartproxies https://bartproxies.com/api/mcp \
   --header "Authorization: Bearer bpk_your_key_here"
+
+# OpenAI Codex CLI (hosted HTTP)
+export BARTPROXIES_API_KEY="bpk_your_key_here"
+codex mcp add bartproxies --url https://bartproxies.com/api/mcp \
+  --bearer-token-env-var BARTPROXIES_API_KEY
 ```
+
+**ChatGPT Web (Settings -> Apps & Connectors -> Developer Mode -> Create)**
+- **Authenticated (OAuth 2.1):** URL `https://bartproxies.com/api/mcp`, Authentication: **OAuth** (sign in with BartProxies and choose your spending caps).
+- **Zero-key:** URL `https://bartproxies.com/api/mcp/public`, Authentication: **No authentication**.
 
 ### 1. Local CLI — Zero-key install (adds local `proxy_fetch`, `check_proxy` & `audit_proxies`)
 
