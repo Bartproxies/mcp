@@ -257,7 +257,7 @@ export class MockAgentApi {
           return this.send(res, 201, { ok: true, data: response });
         }
 
-        const m = sub.match(/^\/orders\/(\d+)(?:\/(proxies|extend|auth|fingerprint|server|power))?$/);
+        const m = sub.match(/^\/orders\/(\d+)(?:\/(proxies|extend|auto-renew|auth|fingerprint|server|power))?$/);
         if (m) {
           const [, orderId, action] = m;
           const ord = this.orders.get(orderId);
@@ -290,6 +290,11 @@ export class MockAgentApi {
             this.balanceUsd = Math.round((this.balanceUsd - pr.totalUsd) * 100) / 100;
             ord.renewals += 1;
             return this.send(res, 200, { ok: true, data: { orderId, quote, couponApplied: pr.couponApplied, chargedUsd: pr.totalUsd } });
+          }
+          if (action === 'auto-renew' && method === 'POST') {
+            const body = await this.readJson(req);
+            ord.autoRenew = { mode: 'wallet', eligible: true, enabled: body.enabled === true, status: body.enabled ? 'active' : 'disabled' };
+            return this.send(res, 200, { ok: true, data: { orderId, product: ord.product, autoRenew: ord.autoRenew } });
           }
           if (action === 'auth' && method === 'POST') {
             const body = await this.readJson(req);

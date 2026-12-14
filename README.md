@@ -117,7 +117,7 @@ Pass any other valid `coupon_code` (such as a sponsor code) to override `BART202
 
 ---
 
-## Tools Reference (35 Tools)
+## Tools Reference (36 Tools)
 
 ### Zero-Key Discovery & Advisory (8 tools)
 | Tool | Description |
@@ -156,11 +156,12 @@ Pass any other valid `coupon_code` (such as a sponsor code) to override `BART202
 | `get_proxies` | Credentials for **your own paid order** (ISP/Subnet/Captcha list, up to 1,000 IPv6 sticky `/64` lines, or geo-targeted rotating/mobile gateways) in 6 formats. |
 | `get_server_status` | Live power state and primary IP of your paid VPS or Bare Metal server. |
 
-### Authenticated Spend, Billing & Management Tools (10 tools — hidden in `--read-only`)
+### Authenticated Spend, Billing & Management Tools (11 tools — hidden in `--read-only`)
 | Tool | Description |
 |---|---|
-| `buy_proxies` | Buy ISP, Subnet, COX IPv6, Rotating Residential, Mobile, Captcha, VPS, or Bare Metal from wallet balance (triggers Auto Top-Up if enabled). Dry-run preview unless `confirm: true` + `max_total_usd`. |
+| `buy_proxies` | Buy ISP, Subnet, COX IPv6, Rotating Residential, Mobile, Captcha, VPS, or Bare Metal from wallet balance (supports `auto_renew` and triggers Auto Top-Up if enabled). Dry-run preview unless `confirm: true` + `max_total_usd`. |
 | `extend_order` | Extend a monthly order (+30d) or top up residential/mobile GB (triggers Auto Top-Up if enabled). Dry-run preview unless `confirm: true` + `max_total_usd`. |
+| `set_auto_renew` | Enable or disable wallet auto-renew (24h before expiry, synced with Dashboard) on any 7+ day ISP, Subnet, COX IPv6, Captcha, VPS, or Bare Metal order. |
 | `get_add_card_link` | Generate a 1-click PCI-safe Stripe hosted link (`bartproxies.com/pay/agent/...`) so the user can save a card directly with Stripe (never in chat) and optionally enable Auto Top-Up. |
 | `manage_payment_method` | Switch default saved card (`set_default`) or detach a card (`remove`, requires `confirm: true`). |
 | `configure_auto_topup` | Enable/disable Auto Top-Up, switch mode (`fixed_amount` vs `exact_shortfall`), and set per-charge/daily/monthly USD limits (`confirm: true` required to enable; respects Dashboard-only lock). |

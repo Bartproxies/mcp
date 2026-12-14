@@ -249,7 +249,7 @@ export class BartApi {
   }
 
   createOrder(
-    body: { product: string; planId: string; packageId: string; couponCode?: string; templateId?: number; maxTotalUsd?: number },
+    body: { product: string; planId: string; packageId: string; couponCode?: string; templateId?: number; maxTotalUsd?: number; autoRenew?: boolean },
     idempotencyKey: string,
   ) {
     return this.call<any>('POST', '/orders', { auth: true, body, idempotencyKey, money: true, timeoutMs: 75_000 });
@@ -267,6 +267,10 @@ export class BartApi {
       money: !body.dryRun,
       timeoutMs: 75_000,
     });
+  }
+
+  setAutoRenew(orderId: string, enabled: boolean) {
+    return this.call<any>('POST', `/orders/${encodeURIComponent(orderId)}/auto-renew`, { auth: true, body: { enabled } });
   }
 
   setAuth(orderId: string, body: { authType: 'user' | 'socks' | 'ip'; ips?: string[] }) {

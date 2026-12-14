@@ -174,6 +174,12 @@ test('MCP tools: zero-key discovery, coupons, purchasing, IPv6, OS fingerprint, 
     const topupSt = parseResult(await client.callTool({ name: 'check_topup_status', arguments: { payment_id: cardCharge.paymentId } }));
     assert.equal(topupSt.status, 'paid');
 
+    // Toggle wallet auto-renew on ISP order
+    const arOn = parseResult(await client.callTool({ name: 'set_auto_renew', arguments: { order_id: ispOrderId, enabled: true } }));
+    assert.equal(arOn.autoRenew.enabled, true);
+    const arOff = parseResult(await client.callTool({ name: 'set_auto_renew', arguments: { order_id: ispOrderId, enabled: false } }));
+    assert.equal(arOff.autoRenew.enabled, false);
+
     await client.close();
     await server.close();
   });

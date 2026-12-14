@@ -811,6 +811,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
           package_id: z.string().min(1).max(64).describe('packageId from list_products (e.g. "monthly_25", "subplan_2").'),
           coupon_code: z.string().max(64).optional().describe('Optional promo code override (omit for auto BART2026 on eligible plans; "EPYC50" for VPS; "CANADA125" for CA Metal plan_11; "none" for list price).'),
           template_id: z.number().int().positive().optional().describe('Required for vps and bare_metal: OS template ID from list_server_templates.'),
+          auto_renew: z.boolean().optional().describe('Optional: enable wallet auto-renew (24h before expiry) on eligible >=7d plans. Omit to use account default.'),
           max_total_usd: z.number().positive().optional().describe('Required with confirm=true: hard USD ceiling.'),
           confirm: z.boolean().optional().describe('Must be true to actually debit wallet and provision. Omit/false for dry-run quote.'),
           idempotency_key: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/).optional().describe('Optional idempotency key (auto-generated if omitted). Reuse on retries.'),
@@ -856,6 +857,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
                 packageId: args.package_id,
                 couponCode: args.coupon_code,
                 templateId: args.template_id,
+                autoRenew: args.auto_renew,
                 maxTotalUsd: args.max_total_usd,
               },
               idemKey,
@@ -999,6 +1001,20 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
     );
 
     server.registerTool(
+      'set_auto_renew',
+      {
+        title: 'Enable or disable wallet auto-renew on a paid order',
+        description: 'Toggles BartProxies wallet auto-renew (automatically renews 24 hours before expiry from wallet balance, synced with your Dashboard toggle) on any 7+ day non-subscription ISP, /24 Subnet, COX IPv6, Captcha, VPS, or Bare Metal order.',
+        inputSchema: {
+          order_id: z.string().regex(ORDER_ID_RE).describe('Paid orderId from list_orders.'),
+          enabled: z.boolean().describe('true to enable wallet auto-renew, false to turn it off.'),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      },
+      safe(async ({ order_id, enabled }) => ok(await api.setAutoRenew(order_id, enabled))),
+    );
+
+    server.registerTool(
       'get_add_card_link',
       {
         title: 'Generate a 1-click PCI-safe Stripe link to save a card',
@@ -1060,6 +1076,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
           monthly_limit_usd: z.number().min(5).max(25000).optional(),
           trigger_below_usd: z.number().min(0).max(500).optional(),
           default_payment_method_id: z.string().max(100).optional(),
+          default_auto_renew_new_orders: z.boolean().optional().describe('If true, new eligible >=7d MCP orders automatically enable wallet auto-renew.'),
           confirm: z.boolean().optional().describe('Required (true) when enabling auto_topup_enabled=true.'),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -1073,6 +1090,7 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         ...(args.monthly_limit_usd !== undefined ? { monthlyLimitUsd: args.monthly_limit_usd } : {}),
         ...(args.trigger_below_usd !== undefined ? { triggerBelowUsd: args.trigger_below_usd } : {}),
         ...(args.default_payment_method_id !== undefined ? { defaultPaymentMethodId: args.default_payment_method_id } : {}),
+        ...(args.default_auto_renew_new_orders !== undefined ? { defaultAutoRenewNewOrders: args.default_auto_renew_new_orders } : {}),
         confirm: args.confirm === true,
       }))),
     );
