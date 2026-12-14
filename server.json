@@ -3,7 +3,7 @@
   "name": "com.bartproxies/mcp",
   "title": "BartProxies",
   "description": "Tier-1 ISP, IPv6, residential & mobile proxies, OS fingerprints, and VPS/bare-metal servers.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "websiteUrl": "https://bartproxies.com/mcp",
   "repository": {
     "url": "https://github.com/Bartproxies/mcp",

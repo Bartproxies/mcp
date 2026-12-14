@@ -1,6 +1,6 @@
 {
   "name": "@bartproxies/mcp",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Official MCP server for BartProxies: Tier-1 static ISP proxies, /24 subnets, Native COX IPv6 /64, rotating residential, 4G/5G mobile, OS TCP/IP fingerprint emulation, VPS & bare-metal servers, and SSRF-guarded proxy execution.",
   "license": "MIT",
   "type": "module",

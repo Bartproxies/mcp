@@ -117,7 +117,7 @@ Pass any other valid `coupon_code` (such as a sponsor code) to override `BART202
 
 ---
 
-## Tools Reference (28 Tools)
+## Tools Reference (35 Tools)
 
 ### Zero-Key Discovery & Advisory (8 tools)
 | Tool | Description |
@@ -142,30 +142,37 @@ Pass any other valid `coupon_code` (such as a sponsor code) to override `BART202
 | `proxy_fetch` | SSRF-guarded HTTP(S) `GET`/`HEAD`/`POST` through a raw proxy or your own paid order, with `extract: "raw" \| "text" \| "metadata"`. |
 | `generate_code_snippet` | Copy-paste snippets for `curl`, `python_requests`, `python_httpx`, `playwright`, `puppeteer`, `browser_use`, `selenium`, `node_fetch`, `scrapy`, and `env`. |
 
-### Authenticated Read Tools (7 tools — requires `BARTPROXIES_API_KEY`)
+### Authenticated Read Tools (10 tools — requires `BARTPROXIES_API_KEY`)
 | Tool | Description |
 |---|---|
 | `get_balance` | Wallet balance, per-key server caps, today's spend, top-up link, and local caps. |
 | `get_transactions` | Recent wallet credits, debits, and refunds. |
 | `get_topup_link` | Dashboard Add Balance URL (`?topup=1`) for Stripe card or crypto deposits. |
+| `get_billing_settings` | Wallet balance, masked saved Stripe cards, Auto Top-Up settings, daily/monthly spend caps, and supported payment methods (card, saved_card, crypto, x402). |
+| `list_payment_methods` | List saved Stripe cards (`brand`, `last4`, expiry, default flag — never raw card numbers). |
+| `check_topup_status` | Live settlement status of a card (`pi_...`) or crypto (`orderId`) wallet top-up + updated balance. |
 | `list_orders` | All orders on your account (both website & Agent API orders) with `expiringSoon` flags. |
 | `get_order` | Live upstream status, real expiry, GB used/left, auth type, OS fingerprint, or server power/IP. |
 | `get_proxies` | Credentials for **your own paid order** (ISP/Subnet/Captcha list, up to 1,000 IPv6 sticky `/64` lines, or geo-targeted rotating/mobile gateways) in 6 formats. |
 | `get_server_status` | Live power state and primary IP of your paid VPS or Bare Metal server. |
 
-### Authenticated Spend & Management Tools (6 tools — hidden in `--read-only`)
+### Authenticated Spend, Billing & Management Tools (10 tools — hidden in `--read-only`)
 | Tool | Description |
 |---|---|
-| `buy_proxies` | Buy ISP, Subnet, COX IPv6, Rotating Residential, Mobile, Captcha, VPS, or Bare Metal from wallet balance. Dry-run preview unless `confirm: true` + `max_total_usd`. |
-| `extend_order` | Extend a monthly order (+30d) or top up residential/mobile GB. Dry-run preview unless `confirm: true` + `max_total_usd`. |
+| `buy_proxies` | Buy ISP, Subnet, COX IPv6, Rotating Residential, Mobile, Captcha, VPS, or Bare Metal from wallet balance (triggers Auto Top-Up if enabled). Dry-run preview unless `confirm: true` + `max_total_usd`. |
+| `extend_order` | Extend a monthly order (+30d) or top up residential/mobile GB (triggers Auto Top-Up if enabled). Dry-run preview unless `confirm: true` + `max_total_usd`. |
+| `get_add_card_link` | Generate a 1-click PCI-safe Stripe hosted link (`bartproxies.com/pay/agent/...`) so the user can save a card directly with Stripe (never in chat) and optionally enable Auto Top-Up. |
+| `manage_payment_method` | Switch default saved card (`set_default`) or detach a card (`remove`, requires `confirm: true`). |
+| `configure_auto_topup` | Enable/disable Auto Top-Up, switch mode (`fixed_amount` vs `exact_shortfall`), and set per-charge/daily/monthly USD limits (`confirm: true` required to enable; respects Dashboard-only lock). |
+| `create_topup_payment` | Top up wallet via 1-click Stripe card link (`method: "card"`), live Cryptomus crypto URL + direct on-chain deposit address (`method: "crypto"`, e.g. Base USDC, USDT, SOL, BTC), or instant off-session saved card (`method: "saved_card"`, `confirm: true` + `max_total_usd`). |
 | `set_auth` | Generate fresh HTTP(S) (`user`) or SOCKS5 (`socks`) credentials on an ISP/Subnet/IPv6/Captcha order. |
 | `whitelist_ip` | Switch an ISP/Subnet/IPv6/Captcha order to IP-whitelist auth (1–20 IPv4 addresses). |
 | `set_fingerprint` | Set OS TCP/IP fingerprint emulation (`windows`, `macos`, `linux`, `android`, `ios`, `none`) and/or latency matching (`match`, `off`) on ISP, Subnet, or IPv6 orders. |
 | `control_server_power` | Send `start`, `stop`, or `reboot` to your paid VPS or Bare Metal server (`confirm: true` required). |
 
-### MCP Resources (4) & Workflow Prompts (5)
+### MCP Resources (4) & Workflow Prompts (6)
 - **Resources:** `bartproxies://catalog`, `bartproxies://pricing`, `bartproxies://coupons`, `bartproxies://quickstart`
-- **Prompts:** `recommend-proxies`, `buy-and-verify-proxies`, `setup-antidetect-fingerprint`, `audit-proxy-health`, `renew-expiring-orders`
+- **Prompts:** `recommend-proxies`, `buy-and-verify-proxies`, `setup-antidetect-fingerprint`, `audit-proxy-health`, `renew-expiring-orders`, `setup-auto-topup`
 
 ---
 

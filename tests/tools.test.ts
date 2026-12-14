@@ -71,7 +71,7 @@ test('MCP tools: zero-key discovery, coupons, purchasing, IPv6, OS fingerprint, 
     const { resources } = await client.listResources();
     assert.equal(resources.length, 4);
     const { prompts } = await client.listPrompts();
-    assert.equal(prompts.length, 5);
+    assert.equal(prompts.length, 6);
 
     await client.close();
     await server.close();
@@ -157,6 +157,22 @@ test('MCP tools: zero-key discovery, coupons, purchasing, IPv6, OS fingerprint, 
     }));
     assert.equal(ext.chargedUsd, 37.5);
     assert.equal(ext.couponApplied, 'BART2026');
+
+    // Billing, 1-click add-card link, Auto Top-Up config & crypto/saved_card topups
+    const bill = parseResult(await client.callTool({ name: 'get_billing_settings', arguments: {} }));
+    assert.equal(bill.cards[0].last4, '4242');
+    const addLink = parseResult(await client.callTool({ name: 'get_add_card_link', arguments: { enable_auto_topup: true, topup_amount_usd: 50 } }));
+    assert.ok(String(addLink.url).includes('/pay/agent/'));
+    const autoCfg = parseResult(await client.callTool({ name: 'configure_auto_topup', arguments: { auto_topup_enabled: true, mode: 'exact_shortfall', confirm: true } }));
+    assert.equal(autoCfg.settings.autoTopupEnabled, true);
+    const cryptoTopup = parseResult(await client.callTool({ name: 'create_topup_payment', arguments: { amount_usd: 37.5, method: 'crypto', currency: 'USDC', network: 'BASE' } }));
+    assert.equal(cryptoTopup.currency, 'USDC');
+    assert.equal(cryptoTopup.network, 'BASE');
+    assert.ok(cryptoTopup.address);
+    const cardCharge = parseResult(await client.callTool({ name: 'create_topup_payment', arguments: { amount_usd: 25, method: 'saved_card', confirm: true, max_total_usd: 25, idempotency_key: 'test-topup-0001' } }));
+    assert.equal(cardCharge.status, 'succeeded');
+    const topupSt = parseResult(await client.callTool({ name: 'check_topup_status', arguments: { payment_id: cardCharge.paymentId } }));
+    assert.equal(topupSt.status, 'paid');
 
     await client.close();
     await server.close();

@@ -313,6 +313,47 @@ export class MockAgentApi {
           }
         }
 
+        if (sub === '/billing' && method === 'GET') {
+          return this.send(res, 200, {
+            ok: true,
+            data: {
+              walletBalanceUsd: this.balanceUsd,
+              settings: { autoTopupEnabled: false, mode: 'fixed_amount', topupAmountUsd: 50, maxSingleTopupUsd: 100, dailyLimitUsd: 250, monthlyLimitUsd: 1000, allowAgentSettingsControl: true },
+              cards: [{ id: 'pm_mock_4242', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2029, isDefault: true }],
+              defaultPaymentMethodId: 'pm_mock_4242',
+            },
+          });
+        }
+        if (sub === '/billing/payment-methods' && method === 'GET') {
+          return this.send(res, 200, { ok: true, data: { cards: [{ id: 'pm_mock_4242', brand: 'visa', last4: '4242', expMonth: 12, expYear: 2029, isDefault: true }], defaultPaymentMethodId: 'pm_mock_4242' } });
+        }
+        if (sub === '/billing/payment-methods/add-link' && method === 'POST') {
+          const body = await this.readJson(req);
+          return this.send(res, 201, { ok: true, data: { mode: 'add_card', url: `${this.siteUrl}/pay/agent/mocktoken123`, enableAutoTopup: body.enableAutoTopup === true } });
+        }
+        if (sub === '/billing/settings' && method === 'PATCH') {
+          const body = await this.readJson(req);
+          if (body.autoTopupEnabled === true && body.confirm !== true) {
+            return this.send(res, 400, { ok: false, error: { code: 'confirmation_required', message: 'confirm required' } });
+          }
+          return this.send(res, 200, { ok: true, data: { walletBalanceUsd: this.balanceUsd, settings: { autoTopupEnabled: body.autoTopupEnabled === true, mode: body.mode || 'fixed_amount', topupAmountUsd: body.topupAmountUsd || 50 } } });
+        }
+        if (sub === '/billing/topup' && method === 'POST') {
+          const body = await this.readJson(req);
+          if (body.method === 'crypto') {
+            return this.send(res, 201, { ok: true, data: { method: 'crypto', status: 'pending', paymentId: 'abcdef0123456789abcdef01', amountUsd: body.amountUsd, currency: body.currency || 'USDC', network: body.network || 'BASE', address: '0xMockBaseAddress', url: 'https://pay.example/crypto' } });
+          }
+          if (body.method === 'saved_card' && body.confirm === true) {
+            this.balanceUsd = Math.round((this.balanceUsd + Number(body.amountUsd)) * 100) / 100;
+            return this.send(res, 201, { ok: true, data: { status: 'succeeded', method: 'saved_card', paymentId: 'pi_mock_001', chargedUsd: Number(body.amountUsd), walletBalanceUsd: this.balanceUsd } });
+          }
+          return this.send(res, 201, { ok: true, data: { method: 'card', status: 'pending', paymentId: 'pi_mock_link', amountUsd: body.amountUsd, url: `${this.siteUrl}/pay/agent/mocktopup123` } });
+        }
+        const topupM = sub.match(/^\/billing\/topup\/([^/]+)$/);
+        if (topupM && method === 'GET') {
+          return this.send(res, 200, { ok: true, data: { paymentId: topupM[1], status: 'paid', walletBalanceUsd: this.balanceUsd } });
+        }
+
         return this.send(res, 404, { ok: false, error: { code: 'not_found', message: `Unhandled ${method} ${sub}` } });
       } catch (e: any) {
         this.send(res, 500, { ok: false, error: { code: 'internal_error', message: e?.message || String(e) } });

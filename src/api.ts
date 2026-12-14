@@ -40,7 +40,7 @@ export class BartApi {
   }
 
   private async call<T>(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
     path: string,
     opts: {
       base?: 'api' | 'site';
@@ -283,5 +283,49 @@ export class BartApi {
 
   controlServerPower(orderId: string, action: 'start' | 'stop' | 'reboot') {
     return this.call<any>('POST', `/orders/${encodeURIComponent(orderId)}/power`, { auth: true, body: { action } });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Authenticated billing, saved Stripe cards, Auto Top-Up & card/crypto topups
+  // ---------------------------------------------------------------------------
+  getBilling() {
+    return this.call<any>('GET', '/billing', { auth: true });
+  }
+
+  listPaymentMethods() {
+    return this.call<any>('GET', '/billing/payment-methods', { auth: true });
+  }
+
+  createAddCardLink(body: { enableAutoTopup?: boolean; autoTopupDefaults?: Record<string, unknown> | null }) {
+    return this.call<any>('POST', '/billing/payment-methods/add-link', { auth: true, body });
+  }
+
+  setDefaultPaymentMethod(paymentMethodId: string) {
+    return this.call<any>('POST', '/billing/payment-methods/default', { auth: true, body: { paymentMethodId } });
+  }
+
+  removePaymentMethod(paymentMethodId: string, confirm: boolean) {
+    return this.call<any>('DELETE', `/billing/payment-methods/${encodeURIComponent(paymentMethodId)}`, {
+      auth: true,
+      body: { confirm },
+    });
+  }
+
+  updateBillingSettings(body: Record<string, unknown>) {
+    return this.call<any>('PATCH', '/billing/settings', { auth: true, body });
+  }
+
+  createTopupPayment(body: Record<string, unknown>, idempotencyKey?: string) {
+    return this.call<any>('POST', '/billing/topup', {
+      auth: true,
+      body,
+      idempotencyKey,
+      money: body.method === 'saved_card' && body.confirm === true,
+      timeoutMs: 45_000,
+    });
+  }
+
+  getTopupStatus(paymentId: string) {
+    return this.call<any>('GET', `/billing/topup/${encodeURIComponent(paymentId)}`, { auth: true });
   }
 }

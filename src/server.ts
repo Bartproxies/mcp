@@ -23,7 +23,7 @@ import { log, redact } from './redact.js';
 import { generateSnippet, type SnippetFramework } from './snippets.js';
 import { SpendState } from './state.js';
 
-export const VERSION = '2.0.0';
+export const VERSION = '2.1.0';
 
 export interface ServerDeps {
   fetchImpl?: FetchLike;
@@ -759,6 +759,39 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
       },
       safe(async ({ order_id }) => ok(await api.getServerStatus(order_id))),
     );
+
+    server.registerTool(
+      'get_billing_settings',
+      {
+        title: 'Get wallet balance, saved cards, Auto Top-Up settings & caps',
+        description: 'Returns your current wallet balance, masked saved Stripe cards (brand, last4, expiry), Auto Top-Up settings (enabled, mode, trigger, per-charge/daily/monthly caps), today/month top-up spend, and available top-up methods (card link, saved card, crypto, x402).',
+        inputSchema: {},
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+      },
+      safe(async () => ok(await api.getBilling())),
+    );
+
+    server.registerTool(
+      'list_payment_methods',
+      {
+        title: 'List saved Stripe cards on your account',
+        description: 'Lists masked saved Stripe cards (id, brand, last4, expMonth, expYear, isDefault). Never exposes raw card numbers or PII.',
+        inputSchema: {},
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+      },
+      safe(async () => ok(await api.listPaymentMethods())),
+    );
+
+    server.registerTool(
+      'check_topup_status',
+      {
+        title: 'Check settlement status of a card or crypto wallet top-up',
+        description: 'Checks live settlement status of a card (pi_...) or crypto (24-char orderId) top-up from create_topup_payment and returns updated wallet balance.',
+        inputSchema: { payment_id: z.string().min(4).max(128).describe('Payment ID returned by create_topup_payment.') },
+        annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+      },
+      safe(async ({ payment_id }) => ok(await api.getTopupStatus(payment_id))),
+    );
   }
 
   // ===========================================================================
@@ -964,6 +997,122 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         return ok(await api.controlServerPower(order_id, action));
       }),
     );
+
+    server.registerTool(
+      'get_add_card_link',
+      {
+        title: 'Generate a 1-click PCI-safe Stripe link to save a card',
+        description: 'Generates a 60-minute secure BartProxies + Stripe Elements URL where the user saves their card directly with Stripe (NEVER ask for card numbers in chat). Can optionally pre-check Auto Top-Up with suggested caps.',
+        inputSchema: {
+          enable_auto_topup: z.boolean().optional().describe('Pre-check "Enable Auto Top-Up with this card" on the hosted card page.'),
+          mode: z.enum(['fixed_amount', 'exact_shortfall']).optional(),
+          topup_amount_usd: z.number().min(5).max(1000).optional(),
+          max_single_topup_usd: z.number().min(5).max(1000).optional(),
+          daily_limit_usd: z.number().min(5).max(5000).optional(),
+          monthly_limit_usd: z.number().min(5).max(25000).optional(),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+      },
+      safe(async (args) => ok(await api.createAddCardLink({
+        enableAutoTopup: args.enable_auto_topup === true,
+        autoTopupDefaults: (args.mode || args.topup_amount_usd || args.max_single_topup_usd || args.daily_limit_usd || args.monthly_limit_usd)
+          ? {
+            mode: args.mode,
+            topupAmountUsd: args.topup_amount_usd,
+            maxSingleTopupUsd: args.max_single_topup_usd,
+            dailyLimitUsd: args.daily_limit_usd,
+            monthlyLimitUsd: args.monthly_limit_usd,
+          }
+          : null,
+      }))),
+    );
+
+    server.registerTool(
+      'manage_payment_method',
+      {
+        title: 'Set default saved card or remove a saved card',
+        description: 'Switches the default saved Stripe card or removes a card from your account (requires confirm=true to remove).',
+        inputSchema: {
+          action: z.enum(['set_default', 'remove']),
+          payment_method_id: z.string().regex(/^pm_[A-Za-z0-9_]{6,100}$/).describe('Stripe payment method ID (pm_...) from list_payment_methods.'),
+          confirm: z.boolean().optional().describe('Must be true when action="remove".'),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+      },
+      safe(async ({ action, payment_method_id, confirm }) => {
+        if (action === 'set_default') return ok(await api.setDefaultPaymentMethod(payment_method_id));
+        if (!confirm) return fail('confirmation_required', 'Confirm with the user before removing a saved card, then pass confirm=true.');
+        return ok(await api.removePaymentMethod(payment_method_id, true));
+      }),
+    );
+
+    server.registerTool(
+      'configure_auto_topup',
+      {
+        title: 'Enable, disable, or tune Auto Top-Up settings and spend caps',
+        description: 'Controls Auto Top-Up settings (on/off, fixed_amount vs exact_shortfall, topup_amount_usd, max_single_topup_usd, daily_limit_usd, monthly_limit_usd, trigger_below_usd, default_payment_method_id). Enabling requires a saved card and confirm=true after user approval.',
+        inputSchema: {
+          auto_topup_enabled: z.boolean().optional(),
+          mode: z.enum(['fixed_amount', 'exact_shortfall']).optional(),
+          topup_amount_usd: z.number().min(5).max(1000).optional(),
+          max_single_topup_usd: z.number().min(5).max(1000).optional(),
+          daily_limit_usd: z.number().min(5).max(5000).optional(),
+          monthly_limit_usd: z.number().min(5).max(25000).optional(),
+          trigger_below_usd: z.number().min(0).max(500).optional(),
+          default_payment_method_id: z.string().max(100).optional(),
+          confirm: z.boolean().optional().describe('Required (true) when enabling auto_topup_enabled=true.'),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+      },
+      safe(async (args) => ok(await api.updateBillingSettings({
+        ...(args.auto_topup_enabled !== undefined ? { autoTopupEnabled: args.auto_topup_enabled } : {}),
+        ...(args.mode !== undefined ? { mode: args.mode } : {}),
+        ...(args.topup_amount_usd !== undefined ? { topupAmountUsd: args.topup_amount_usd } : {}),
+        ...(args.max_single_topup_usd !== undefined ? { maxSingleTopupUsd: args.max_single_topup_usd } : {}),
+        ...(args.daily_limit_usd !== undefined ? { dailyLimitUsd: args.daily_limit_usd } : {}),
+        ...(args.monthly_limit_usd !== undefined ? { monthlyLimitUsd: args.monthly_limit_usd } : {}),
+        ...(args.trigger_below_usd !== undefined ? { triggerBelowUsd: args.trigger_below_usd } : {}),
+        ...(args.default_payment_method_id !== undefined ? { defaultPaymentMethodId: args.default_payment_method_id } : {}),
+        confirm: args.confirm === true,
+      }))),
+    );
+
+    server.registerTool(
+      'create_topup_payment',
+      {
+        title: 'Top up BartProxies wallet via 1-click card link, crypto invoice, or saved card',
+        description: 'Tops up your wallet ($5–$1000). method="card" returns a 1-click Stripe payment page (Card, Apple Pay, Google Pay, Link, CashApp). method="crypto" returns a live Cryptomus URL + direct on-chain deposit address (USDT, USDC on BASE/ETH/SOL, BTC, ETH, SOL, LTC, XMR). method="saved_card" charges your default saved card off-session (dry-run preview unless confirm=true AND max_total_usd >= amount_usd).',
+        inputSchema: {
+          amount_usd: z.number().min(5).max(1000).describe('Top-up amount in USD ($5–$1000).'),
+          method: z.enum(['card', 'crypto', 'saved_card']).optional().describe('Default "card".'),
+          currency: z.string().max(16).optional().describe('For crypto: USDT, USDC, BTC, ETH, SOL, LTC, XMR, etc.'),
+          network: z.string().max(24).optional().describe('For crypto: BASE, TRON, ETH, BSC, POLYGON, SOL, ARBITRUM, BTC, etc.'),
+          save_card: z.boolean().optional().describe('For card: save card on Stripe for future instant/auto top-ups (default true).'),
+          payment_method_id: z.string().max(100).optional().describe('For saved_card: optional specific pm_... ID.'),
+          confirm: z.boolean().optional().describe('Required (true) to execute method="saved_card".'),
+          max_total_usd: z.number().positive().optional().describe('Required (>= amount_usd) to execute method="saved_card".'),
+          idempotency_key: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/).optional(),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+      },
+      safe(async (args) => {
+        const method = args.method ?? 'card';
+        const idemKey = args.idempotency_key || `mcp-topup-${randomUUID()}`;
+        return ok(await api.createTopupPayment(
+          {
+            amountUsd: args.amount_usd,
+            method,
+            currency: args.currency,
+            network: args.network,
+            saveCard: args.save_card !== false,
+            paymentMethodId: args.payment_method_id,
+            confirm: args.confirm === true,
+            maxTotalUsd: args.max_total_usd,
+          },
+          method === 'saved_card' && args.confirm === true ? idemKey : undefined,
+        ));
+      }),
+    );
   }
 
   // ===========================================================================
@@ -1139,6 +1288,24 @@ export function createServer(cfg: Config, deps: ServerDeps = {}): McpServer {
         content: {
           type: 'text',
           text: 'Call list_orders and get_balance. For every active order expiring within 5 days (expiringSoon=true), call extend_order with confirm=false to preview exact renewal cost. Present a clear table and ask for explicit approval before renewing any order.',
+        },
+      }],
+    }),
+  );
+
+  server.registerPrompt(
+    'setup-auto-topup',
+    {
+      title: 'Add a card & configure BartProxies Auto Top-Up safely',
+      description: 'Guide the user through saving a Stripe card via 1-click PCI-safe link and setting Auto Top-Up spend caps.',
+      argsSchema: {},
+    },
+    () => ({
+      messages: [{
+        role: 'user',
+        content: {
+          type: 'text',
+          text: 'Call get_billing_settings first. If no saved card exists, call get_add_card_link(enable_auto_topup=true) and send the secure Stripe-hosted BartProxies URL to the user (never ask for raw card numbers in chat). Once saved, confirm mode (fixed_amount vs exact_shortfall) and per-charge/daily/monthly caps with the user, then call configure_auto_topup with confirm=true.',
         },
       }],
     }),
