@@ -1,5 +1,7 @@
 # BartProxies MCP Server (`@bartproxies/mcp`)
 
+[![BartProxies MCP server](https://glama.ai/mcp/servers/Bartproxies/mcp/badges/score.svg)](https://glama.ai/mcp/servers/Bartproxies/mcp)
+
 Official Model Context Protocol (MCP) server for [BartProxies](https://bartproxies.com) — Tier-1 Static ISP proxies (US, CA, UK, FR), full `/24` ISP subnets, Native COX IPv6 `/64`, non-expiring Rotating Residential & 4G/5G Mobile proxies, Captcha proxies, AMD EPYC VPS, and 100 Gbps Bare Metal servers.
 
 - **Zero-key mode out of the box** — 15 tools work immediately without an API key: live catalog, boolean stock checks, workload recommendations, exact quotes, coupon previews, server OS templates, user-supplied proxy/IP/DNSBL/ASN diagnostics, SSRF-guarded `proxy_fetch`, and code snippets for 10 frameworks.
@@ -192,6 +194,12 @@ Pass any other valid `coupon_code` (such as a sponsor code) to override `BART202
 | `BARTPROXIES_API_TIMEOUT_MS` | `60000` | API request timeout (ms). |
 | `BARTPROXIES_FETCH_TIMEOUT_MS` | `30000` | `proxy_fetch` timeout (max 120000 ms). |
 | `BARTPROXIES_FETCH_MAX_BYTES` | `204800` | Max response body read by `proxy_fetch` (max 5 MB). |
+
+---
+
+## Glama MCP Server Listing
+
+View [BartProxies MCP Server on Glama](https://glama.ai/mcp/servers/Bartproxies/mcp) to browse all available tools, check the quality score, or test the server online with [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ---
 
