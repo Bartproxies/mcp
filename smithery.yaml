@@ -1,0 +1,36 @@
+# Smithery configuration for @bartproxies/mcp
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      apiKey:
+        type: string
+        title: BartProxies Agent API Key (optional)
+        description: Optional bpk_... key from bartproxies.com/dashboard/developers ($0 min deposit). Leave blank for zero-key catalog, recommendations, coupon preview, checkout links, and user-supplied IP/proxy diagnostics.
+      maxOrderUsd:
+        type: number
+        title: Max Single Order (USD)
+        default: 50
+        description: Refuse any single order above this USD amount (0 disables local cap).
+      dailyLimitUsd:
+        type: number
+        title: Daily Spending Cap (USD)
+        default: 200
+        description: Rolling 24-hour local spending limit in USD (0 disables local cap).
+      readOnly:
+        type: boolean
+        title: Read-Only Mode
+        default: false
+        description: Disable every tool that spends money or modifies orders/servers.
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "@bartproxies/mcp"],
+      env: {
+        ...(config.apiKey ? { BARTPROXIES_API_KEY: config.apiKey } : {}),
+        ...(config.maxOrderUsd !== undefined ? { BARTPROXIES_MAX_ORDER_USD: String(config.maxOrderUsd) } : {}),
+        ...(config.dailyLimitUsd !== undefined ? { BARTPROXIES_DAILY_LIMIT_USD: String(config.dailyLimitUsd) } : {}),
+        ...(config.readOnly ? { BARTPROXIES_READ_ONLY: "true" } : {}),
+      },
+    })

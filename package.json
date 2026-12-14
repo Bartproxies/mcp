@@ -1,0 +1,61 @@
+{
+  "name": "@bartproxies/mcp",
+  "version": "2.0.0",
+  "description": "Official MCP server for BartProxies: Tier-1 static ISP proxies, /24 subnets, Native COX IPv6 /64, rotating residential, 4G/5G mobile, OS TCP/IP fingerprint emulation, VPS & bare-metal servers, and SSRF-guarded proxy execution.",
+  "license": "MIT",
+  "type": "module",
+  "mcpName": "com.bartproxies/mcp",
+  "bin": {
+    "bartproxies-mcp": "dist/src/index.js"
+  },
+  "main": "dist/src/server.js",
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "smithery.yaml"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "start": "node dist/src/index.js",
+    "start:http": "node dist/src/index.js --http",
+    "start:stateless": "node dist/src/index.js --http --stateless --no-proxy-fetch",
+    "test": "npm run build && node --test --test-concurrency=1 dist/tests/*.test.js",
+    "mock": "npm run build && node dist/tests/mock/run-mock.js",
+    "smoke": "node dist/src/smoke.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "proxies",
+    "isp-proxies",
+    "ipv6-proxies",
+    "residential-proxies",
+    "mobile-proxies",
+    "os-fingerprint",
+    "bare-metal",
+    "vps",
+    "ai-agents",
+    "bartproxies"
+  ],
+  "homepage": "https://bartproxies.com/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bartproxies/mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Bartproxies/mcp/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "5.9.3"
+  }
+}

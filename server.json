@@ -1,0 +1,58 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.bartproxies/mcp",
+  "title": "BartProxies",
+  "description": "Tier-1 ISP, IPv6, residential & mobile proxies, OS fingerprints, and VPS/bare-metal servers.",
+  "version": "2.0.0",
+  "websiteUrl": "https://bartproxies.com/mcp",
+  "repository": {
+    "url": "https://github.com/Bartproxies/mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://bartproxies.com/api/mcp"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://bartproxies.com/api/mcp/public"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@bartproxies/mcp",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BARTPROXIES_API_KEY",
+          "description": "Optional retail Agent API key (bpk_...) from https://bartproxies.com/dashboard/developers ($0 minimum deposit). Omit for zero-key discovery and diagnostics.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "BARTPROXIES_MAX_ORDER_USD",
+          "description": "Maximum USD for any single purchase or renewal (default 50; 0 disables local cap).",
+          "isRequired": false,
+          "default": "50"
+        },
+        {
+          "name": "BARTPROXIES_DAILY_LIMIT_USD",
+          "description": "Rolling 24h local spending limit in USD (default 200; 0 disables local cap).",
+          "isRequired": false,
+          "default": "200"
+        },
+        {
+          "name": "BARTPROXIES_READ_ONLY",
+          "description": "Set to true to disable all purchasing and state-mutating tools.",
+          "isRequired": false,
+          "default": "false"
+        }
+      ]
+    }
+  ]
+}
