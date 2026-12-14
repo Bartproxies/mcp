@@ -26,7 +26,7 @@ startCommand:
   commandFunction: |-
     (config) => ({
       command: "npx",
-      args: ["-y", "@bartproxies/mcp"],
+      args: ["-y", "github:Bartproxies/mcp"],
       env: {
         ...(config.apiKey ? { BARTPROXIES_API_KEY: config.apiKey } : {}),
         ...(config.maxOrderUsd !== undefined ? { BARTPROXIES_MAX_ORDER_USD: String(config.maxOrderUsd) } : {}),

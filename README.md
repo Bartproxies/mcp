@@ -28,7 +28,7 @@ claude mcp add --transport http bartproxies https://bartproxies.com/api/mcp \
 
 **Claude Code**
 ```bash
-claude mcp add bartproxies -- npx -y @bartproxies/mcp
+claude mcp add bartproxies -- npx -y github:Bartproxies/mcp
 ```
 
 **Claude Desktop / Cursor / Windsurf (`mcpServers`)**
@@ -37,7 +37,7 @@ claude mcp add bartproxies -- npx -y @bartproxies/mcp
   "mcpServers": {
     "bartproxies": {
       "command": "npx",
-      "args": ["-y", "@bartproxies/mcp"]
+      "args": ["-y", "github:Bartproxies/mcp"]
     }
   }
 }
@@ -50,7 +50,7 @@ claude mcp add bartproxies -- npx -y @bartproxies/mcp
     "bartproxies": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@bartproxies/mcp"]
+      "args": ["-y", "github:Bartproxies/mcp"]
     }
   }
 }
@@ -65,7 +65,7 @@ Create a retail Agent API key (`bpk_...`) at **https://bartproxies.com/dashboard
   "mcpServers": {
     "bartproxies": {
       "command": "npx",
-      "args": ["-y", "@bartproxies/mcp"],
+      "args": ["-y", "github:Bartproxies/mcp"],
       "env": {
         "BARTPROXIES_API_KEY": "bpk_your_key_here",
         "BARTPROXIES_MAX_ORDER_USD": "50",
@@ -82,10 +82,10 @@ For read-only monitoring (balance, orders, credentials, zero spending or mutatio
 
 ```bash
 # Stateful HTTP (binds each session to caller's Authorization: Bearer bpk_... or x-api-key)
-npx @bartproxies/mcp --http --host 127.0.0.1 --port 3333
+npx -y github:Bartproxies/mcp --http --host 127.0.0.1 --port 3333
 
 # Multi-tenant stateless HTTP (disables direct proxy_fetch egress on shared hosts)
-npx @bartproxies/mcp --http --stateless --no-proxy-fetch --host 0.0.0.0 --port 3333
+npx -y github:Bartproxies/mcp --http --stateless --no-proxy-fetch --host 0.0.0.0 --port 3333
 ```
 
 Endpoints served in HTTP mode:
